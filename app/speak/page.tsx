@@ -23,13 +23,35 @@ export default function SpeakPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
+  // ব্রাউজারের ভয়েস লোড করে রাখা
+  useEffect(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+  }, []);
+
   function speakText(text: string) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const englishPart = text.split("💡")[0].trim();
     const utter = new SpeechSynthesisUtterance(englishPart);
+
+    // ব্রাউজারের সবচেয়ে ন্যাচারাল ও পরিষ্কার ভয়েস বেছে নেওয়া
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice =
+      voices.find((v) => v.name.includes("Google US English")) ||
+      voices.find((v) => v.name.includes("Google UK English Female")) ||
+      voices.find((v) => v.name.includes("Samantha")) ||
+      voices.find((v) => v.lang === "en-US") ||
+      voices[0];
+
+    if (preferredVoice) {
+      utter.voice = preferredVoice;
+    }
+
     utter.lang = "en-US";
-    utter.rate = 0.95;
+    utter.rate = 0.92; // একটু ধীর ও পরিষ্কার
+    utter.pitch = 1.05; // একটু সফট ও ন্যাচারাল টোন
     window.speechSynthesis.speak(utter);
   }
 
