@@ -9,7 +9,7 @@ export default function SpeakPage() {
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "ai",
-      text: "Hi! I'm your AI English speaking partner. How was your day?",
+      text: "Hi! I'm your English speaking partner. How was your day?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -77,7 +77,7 @@ export default function SpeakPage() {
         body: JSON.stringify({ message: text }),
       });
       const data = await res.json();
-      const reply = data.reply || "Something went wrong.";
+      const reply = data.reply || "দুঃখিত, আবার চেষ্টা করো।";
 
       setMessages((prev) => [...prev, { role: "ai", text: reply }]);
       speakText(reply);
@@ -93,7 +93,7 @@ export default function SpeakPage() {
 
   return (
     <div className="fixed inset-0 max-w-md mx-auto bg-white flex flex-col pb-14">
-      {/* হেডার (Gemini-স্টাইল ক্লিন টপ বার) */}
+      {/* ক্লিন হেডার */}
       <header className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-white shrink-0">
         <div className="flex items-center gap-3">
           <Link
@@ -103,7 +103,7 @@ export default function SpeakPage() {
             ←
           </Link>
           <div>
-            <h1 className="text-base font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            <h1 className="text-base font-bold text-slate-800">
               AI স্পিকিং পার্টনার
             </h1>
             <p className="text-[11px] text-slate-400">
@@ -111,7 +111,7 @@ export default function SpeakPage() {
             </p>
           </div>
         </div>
-        <span className="text-lg">✨</span>
+        <span className="text-lg">🎓</span>
       </header>
 
       {/* স্ক্রল করা যায় এমন চ্যাট এরিয়া */}
@@ -124,8 +124,8 @@ export default function SpeakPage() {
             }`}
           >
             {m.role === "ai" && (
-              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white text-xs shrink-0 mt-1">
-                ✦
+              <div className="w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center text-white text-xs shrink-0 mt-1">
+                🎓
               </div>
             )}
             <div
@@ -149,8 +149,8 @@ export default function SpeakPage() {
         ))}
         {loading && (
           <div className="flex items-center gap-2 text-xs text-slate-400 px-1">
-            <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center animate-pulse">
-              ✦
+            <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center animate-pulse">
+              🎓
             </span>
             চিন্তা করছি...
           </div>
@@ -158,7 +158,7 @@ export default function SpeakPage() {
         <div ref={bottomRef} />
       </div>
 
-      {/* Gemini-স্টাইল রাউন্ডেড ইনপুট বার */}
+      {/* রাউন্ডেড ইনপুট বার */}
       <div className="px-3 py-2 bg-white shrink-0">
         <div className="flex items-center gap-2 bg-slate-100 rounded-full px-2 py-1.5">
           <input
@@ -185,7 +185,7 @@ export default function SpeakPage() {
             <button
               onClick={() => sendMessage()}
               disabled={loading}
-              className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold shrink-0"
+              className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shrink-0"
               title="পাঠাও"
             >
               ↑
