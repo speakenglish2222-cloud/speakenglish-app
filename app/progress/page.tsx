@@ -51,8 +51,12 @@ const LEVEL_CONFIG: Record<
 const WEEKDAY_LABELS_BN = ["শনি", "রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র"];
 const JS_DAY_TO_LABEL_INDEX = [1, 2, 3, 4, 5, 6, 0];
 
+// লোকাল টাইমজোন (বাংলাদেশ সময়) অনুযায়ী YYYY-MM-DD ফরম্যাট
 function dateStr(d: Date) {
-  return d.toISOString().slice(0, 10);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export default function ProgressPage() {
@@ -72,7 +76,10 @@ export default function ProgressPage() {
 
   async function init() {
     const deviceId = getDeviceId();
-    if (!deviceId) return;
+    if (!deviceId) {
+      setLoading(false);
+      return;
+    }
 
     const { data: userRow } = await supabase
       .from("users")
@@ -87,6 +94,8 @@ export default function ProgressPage() {
     setUser(userRow as UserRow);
 
     const userId = userRow.id;
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
 
     const [
       { count: learnedCount },
@@ -118,10 +127,7 @@ export default function ProgressPage() {
         .from("user_activity_log")
         .select("activity_date")
         .eq("user_id", userId)
-        .gte(
-          "activity_date",
-          dateStr(new Date(Date.now() - 6 * 24 * 60 * 60 * 1000))
-        ),
+        .gte("activity_date", dateStr(sevenDaysAgo)),
     ]);
 
     setLearnedWords(learnedCount ?? 0);
@@ -158,14 +164,10 @@ export default function ProgressPage() {
   const currentLevelInfo =
     LEVEL_CONFIG[user.current_level] ?? LEVEL_CONFIG.level1;
 
-  const daysSinceStart = Math.min(
-    60,
-    Math.floor(
-      (Date.now() - new Date(user.challenge_start_date || Date.now()).getTime()) /
-        (1000 * 60 * 60 * 24)
-    ) + 1
-  );
-  const progressPercent = Math.round((daysSinceStart / 60) * 100);
+  // ৬০ দিনের চ্যালেঞ্জের সঠিক হিসাব (স্ট্রিক অনুযায়ী)
+  const completedDays = Math.max(0, Math.min(60, user.streak_count || 0));
+  const currentDay = Math.min(60, completedDays + 1);
+  const progressPercent = Math.round((completedDays / 60) * 100);
 
   const today = new Date();
   const last7: { label: string; active: boolean }[] = new Array(7);
@@ -192,50 +194,50 @@ export default function ProgressPage() {
             আপনার দৈনন্দিন শেখার সম্পূর্ণ হিসাব
           </p>
         </div>
-        <div className="w-10 h-10 rounded-2xl bg-white shadow-sm border border-slate-200/80 flex items-center justify-center text-xl">
+        <div className="w-10 h-10 rounded-2xl bg-white shadow-sm border border-slate-200/80 flex items-center justify-center text-xl shrink-0">
           🎯
         </div>
       </div>
 
       {/* Dynamic Profile Card */}
       <section className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3.5 min-w-0">
             <div
-              className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${currentLevelInfo.badge} flex items-center justify-center text-white text-2xl font-black shadow-md shadow-indigo-500/20`}
+              className={`w-14 h-14 rounded-2xl bg-gradient-to-tr ${currentLevelInfo.badge} flex items-center justify-center text-white text-2xl font-black shadow-md shadow-indigo-500/20 shrink-0`}
             >
               {user.name ? user.name.charAt(0).toUpperCase() : "👤"}
             </div>
-            <div>
-              <span className="text-[10px] font-extrabold text-slate-400 tracking-wider uppercase">
+            <div className="min-w-0">
+              <span className="text-[10px] font-extrabold text-slate-400 tracking-wider uppercase block">
                 শিক্ষার্থী প্রোফাইল
               </span>
-              <h2 className="text-xl font-black text-slate-800 leading-tight">
+              <h2 className="text-xl font-black text-slate-800 leading-tight truncate">
                 {user.name || "ব্যবহারকারী"}
               </h2>
             </div>
           </div>
-          <div className="bg-orange-50 text-orange-600 border border-orange-100 px-3 py-1 rounded-full text-xs font-black flex items-center gap-1">
+          <div className="bg-orange-50 text-orange-600 border border-orange-100 px-3 py-1.5 rounded-full text-xs font-black flex items-center gap-1 whitespace-nowrap shrink-0">
             🔥 {user.streak_count} দিন
           </div>
         </div>
 
         {/* Level Tag & Change Button */}
         <div
-          className={`p-3.5 rounded-2xl border ${currentLevelInfo.bg} ${currentLevelInfo.border} flex items-center justify-between`}
+          className={`p-3.5 rounded-2xl border ${currentLevelInfo.bg} ${currentLevelInfo.border} flex items-center justify-between gap-2`}
         >
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] font-bold text-slate-400 uppercase">
               বর্তমান লেভেল
             </p>
-            <p className={`text-xs font-black ${currentLevelInfo.text} mt-0.5`}>
+            <p className={`text-xs font-black ${currentLevelInfo.text} mt-0.5 truncate`}>
               {currentLevelInfo.label}
             </p>
           </div>
 
           <button
             onClick={() => setShowEditModal(true)}
-            className="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl shadow-sm border border-slate-200/80 active:scale-95 transition-all flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl shadow-sm border border-slate-200/80 active:scale-95 transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap"
           >
             <span>✏️</span>
             <span>পরিবর্তন</span>
@@ -254,7 +256,9 @@ export default function ProgressPage() {
           </span>
         </div>
         <p className="text-xs text-slate-500 font-medium">
-          {daysSinceStart} তম দিনের লক্ষ্য পূরণ করা বাকি 🎯
+          {completedDays >= 60
+            ? "অভিনন্দন! ৬০ দিনের চ্যালেঞ্জ সম্পন্ন হয়েছে 🎉"
+            : `${currentDay} তম দিনের লক্ষ্য পূরণ করা বাকি 🎯`}
         </p>
         <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5 border border-slate-200/50">
           <div
