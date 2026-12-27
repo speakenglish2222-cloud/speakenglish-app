@@ -6,9 +6,10 @@ export async function POST(req: Request) {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return NextResponse.json({
-        reply: "TEST ERROR: API Key পাওয়া যায়নি।",
-      });
+      return NextResponse.json(
+        { reply: "দুঃখিত, এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করো।" },
+        { status: 500 }
+      );
     }
 
     const prompt = `You are a friendly English speaking partner for a beginner learner from Bangladesh.
@@ -18,7 +19,7 @@ Reply naturally in 1-2 short, simple English sentences to keep the conversation 
 If the user made a grammar or spelling mistake, add a very short tip in Bangla on a new line starting with "💡 টিপ:".`;
 
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -32,7 +33,7 @@ If the user made a grammar or spelling mistake, add a very short tip in Bangla o
 
     if (!res.ok || data.error) {
       return NextResponse.json({
-        reply: `TEST ERROR: ${data.error?.message || "অজানা সমস্যা"}`,
+        reply: "দুঃখিত, এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করো।",
       });
     }
 
@@ -41,9 +42,10 @@ If the user made a grammar or spelling mistake, add a very short tip in Bangla o
       "Sorry, I couldn't respond right now. Please try again!";
 
     return NextResponse.json({ reply });
-  } catch (err: any) {
-    return NextResponse.json({
-      reply: `TEST ERROR: ${err?.message || "সার্ভার সমস্যা"}`,
-    });
+  } catch {
+    return NextResponse.json(
+      { reply: "দুঃখিত, এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করো।" },
+      { status: 500 }
+    );
   }
 }
