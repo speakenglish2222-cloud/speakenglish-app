@@ -6,10 +6,9 @@ export async function POST(req: Request) {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return NextResponse.json(
-        { reply: "দুঃখিত, এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করো।" },
-        { status: 500 }
-      );
+      return NextResponse.json({
+        reply: "TEST ERROR: API Key পাওয়া যায়নি।",
+      });
     }
 
     const prompt = `You are a friendly English speaking partner for a beginner learner from Bangladesh.
@@ -33,7 +32,7 @@ If the user made a grammar or spelling mistake, add a very short tip in Bangla o
 
     if (!res.ok || data.error) {
       return NextResponse.json({
-        reply: "দুঃখিত, এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করো।",
+        reply: `TEST ERROR: ${data.error?.message || "অজানা সমস্যা"}`,
       });
     }
 
@@ -42,10 +41,9 @@ If the user made a grammar or spelling mistake, add a very short tip in Bangla o
       "Sorry, I couldn't respond right now. Please try again!";
 
     return NextResponse.json({ reply });
-  } catch {
-    return NextResponse.json(
-      { reply: "দুঃখিত, এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করো।" },
-      { status: 500 }
-    );
+  } catch (err: any) {
+    return NextResponse.json({
+      reply: `TEST ERROR: ${err?.message || "সার্ভার সমস্যা"}`,
+    });
   }
 }
