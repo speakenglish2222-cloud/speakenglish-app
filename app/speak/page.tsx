@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 
 type Msg = { role: "user" | "ai"; text: string };
 
@@ -8,19 +9,23 @@ export default function SpeakPage() {
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "ai",
-      text: "Hi! I'm your English speaking partner. How was your day?",
+      text: "Hi! I'm your AI English speaking partner. How was your day?",
     },
   ]);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const [loading, setLoading] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
 
-  // ব্রাউজারের ভয়েস দিয়ে ইংরেজি পড়ে শোনানো
+  // নতুন মেসেজ এলে অটোমেটিক নিচে স্ক্রল করবে
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
   function speakText(text: string) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    // বাংলা টিপ অংশটুকু বাদ দিয়ে শুধু ইংরেজি অংশটুকু পড়বে
     const englishPart = text.split("💡")[0].trim();
     const utter = new SpeechSynthesisUtterance(englishPart);
     utter.lang = "en-US";
@@ -28,7 +33,6 @@ export default function SpeakPage() {
     window.speechSynthesis.speak(utter);
   }
 
-  // মাইক দিয়ে কথা শুনে টেক্সট করা
   function startListening() {
     const SpeechRecognition =
       (window as any).SpeechRecognition ||
@@ -88,81 +92,107 @@ export default function SpeakPage() {
   }
 
   return (
-    <main className="min-h-screen max-w-md mx-auto p-4 pb-28 bg-slate-50 flex flex-col">
-      <div className="mb-4">
-        <h1 className="text-2xl font-black text-slate-800">
-          AI স্পিকিং পার্টনার
-        </h1>
-        <p className="text-xs text-slate-500 font-semibold">
-          মাইকে চাপ দিয়ে ইংরেজিতে কথা বলো
-        </p>
-      </div>
+    <div className="fixed inset-0 max-w-md mx-auto bg-white flex flex-col pb-14">
+      {/* হেডার (Gemini-স্টাইল ক্লিন টপ বার) */}
+      <header className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-white shrink-0">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 font-bold"
+          >
+            ←
+          </Link>
+          <div>
+            <h1 className="text-base font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              AI স্পিকিং পার্টনার
+            </h1>
+            <p className="text-[11px] text-slate-400">
+              কথা বলো অথবা ইংরেজিতে লেখো
+            </p>
+          </div>
+        </div>
+        <span className="text-lg">✨</span>
+      </header>
 
-      {/* Chat Messages */}
-      <div className="flex-1 space-y-3 overflow-y-auto pb-4">
+      {/* স্ক্রল করা যায় এমন চ্যাট এরিয়া */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {messages.map((m, i) => (
           <div
             key={i}
             className={`flex ${
-              m.role === "user" ? "justify-end" : "justify-start"
+              m.role === "user" ? "justify-end" : "justify-start gap-2"
             }`}
           >
+            {m.role === "ai" && (
+              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white text-xs shrink-0 mt-1">
+                ✦
+              </div>
+            )}
             <div
-              className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line shadow-sm ${
+              className={`max-w-[82%] px-4 py-2.5 text-sm whitespace-pre-line leading-relaxed ${
                 m.role === "user"
-                  ? "bg-indigo-600 text-white"
-                  : "bg-white text-slate-800 border border-slate-200"
+                  ? "bg-slate-100 text-slate-800 rounded-3xl rounded-br-md"
+                  : "bg-white text-slate-800"
               }`}
             >
               {m.text}
               {m.role === "ai" && (
                 <button
                   onClick={() => speakText(m.text)}
-                  className="block mt-2 text-[11px] font-bold text-indigo-600"
+                  className="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-semibold text-slate-600"
                 >
-                  🔊 আবার শোনো
+                  🔊 শোনো
                 </button>
               )}
             </div>
           </div>
         ))}
         {loading && (
-          <div className="text-xs text-slate-400 font-semibold px-2">
-            AI ভাবছে...
+          <div className="flex items-center gap-2 text-xs text-slate-400 px-1">
+            <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center animate-pulse">
+              ✦
+            </span>
+            চিন্তা করছি...
           </div>
         )}
+        <div ref={bottomRef} />
       </div>
 
-      {/* Input & Mic Bar */}
-      <div className="flex items-center gap-2 pt-2">
-        <button
-          onClick={startListening}
-          className={`w-12 h-12 rounded-full flex items-center justify-center text-xl shadow-md shrink-0 transition-all ${
-            listening
-              ? "bg-rose-500 text-white animate-pulse"
-              : "bg-emerald-500 text-white"
-          }`}
-          title="মাইকে বলো"
-        >
-          🎤
-        </button>
+      {/* Gemini-স্টাইল রাউন্ডেড ইনপুট বার */}
+      <div className="px-3 py-2 bg-white shrink-0">
+        <div className="flex items-center gap-2 bg-slate-100 rounded-full px-2 py-1.5">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+            placeholder="ইংরেজিতে লেখো বা মাইকে বলো..."
+            className="flex-1 bg-transparent px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+          />
 
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          placeholder="লিখো অথবা মাইকে বলো..."
-          className="flex-1 bg-white border border-slate-200 rounded-2xl px-4 py-3 text-sm outline-none focus:border-indigo-500"
-        />
+          <button
+            onClick={startListening}
+            className={`w-10 h-10 rounded-full flex items-center justify-center text-base shrink-0 transition-all ${
+              listening
+                ? "bg-rose-500 text-white animate-pulse"
+                : "bg-white text-slate-700 shadow-sm"
+            }`}
+            title="মাইকে বলো"
+          >
+            🎤
+          </button>
 
-        <button
-          onClick={() => sendMessage()}
-          disabled={loading}
-          className="px-4 py-3 bg-indigo-600 text-white font-bold text-sm rounded-2xl shrink-0"
-        >
-          পাঠাও
-        </button>
+          {input.trim() && (
+            <button
+              onClick={() => sendMessage()}
+              disabled={loading}
+              className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-bold shrink-0"
+              title="পাঠাও"
+            >
+              ↑
+            </button>
+          )}
+        </div>
       </div>
-    </main>
+    </div>
   );
 }
