@@ -7,7 +7,7 @@ export async function POST(req: Request) {
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: "GEMINI_API_KEY সেট করা নেই।" },
+        { reply: "Error: GEMINI_API_KEY Vercel-এ পাওয়া যায়নি।" },
         { status: 500 }
       );
     }
@@ -19,7 +19,7 @@ Reply naturally in 1-2 short, simple English sentences to keep the conversation 
 If the user made a grammar or spelling mistake, add a very short tip in Bangla on a new line starting with "💡 টিপ:".`;
 
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -30,14 +30,22 @@ If the user made a grammar or spelling mistake, add a very short tip in Bangla o
     );
 
     const data = await res.json();
+
+    // যদি Gemini API থেকে কোনো এরর আসে, তা সরাসরি স্ক্রিনে দেখাবে
+    if (!res.ok || data.error) {
+      return NextResponse.json({
+        reply: `API Error: ${data.error?.message || "অজানা সমস্যা"}`,
+      });
+    }
+
     const reply =
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
       "Sorry, I couldn't respond right now. Please try again!";
 
     return NextResponse.json({ reply });
-  } catch (err) {
+  } catch (err: any) {
     return NextResponse.json(
-      { error: "AI থেকে উত্তর পাওয়া যায়নি।" },
+      { reply: `Server Error: ${err?.message || "সমস্যা হয়েছে"}` },
       { status: 500 }
     );
   }
