@@ -5,18 +5,50 @@ import Link from "next/link";
 
 type Msg = { role: "user" | "ai"; text: string };
 
+const INITIAL_MESSAGE: Msg[] = [
+  {
+    role: "ai",
+    text: "Hi! I'm your English speaking partner. How was your day?",
+  },
+];
+
+const STORAGE_KEY = "ai_speaking_chat_history";
+
 export default function SpeakPage() {
-  const [messages, setMessages] = useState<Msg[]>([
-    {
-      role: "ai",
-      text: "Hi! I'm your English speaking partner. How was your day?",
-    },
-  ]);
+  const [messages, setMessages] = useState<Msg[]>(INITIAL_MESSAGE);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const [loading, setLoading] = useState(false);
   const recognitionRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // পেজ লোড হলে আগের চ্যাট হিস্ট্রি নিয়ে আসা
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+        }
+      }
+    } catch {
+      // কিছু না হলে ডিফল্ট মেসেজই থাকবে
+    } finally {
+      setIsLoaded(true);
+    }
+  }, []);
+
+  // মেসেজ পরিবর্তন হলেই localStorage-এ সেভ করা
+  useEffect(() => {
+    if (!isLoaded) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch {
+      // স্টোরেজ পূর্ণ থাকলে ইগনোর করবে
+    }
+  }, [messages, isLoaded]);
 
   // নতুন মেসেজ এলে অটোমেটিক নিচে স্ক্রল করবে
   useEffect(() => {
@@ -30,13 +62,22 @@ export default function SpeakPage() {
     }
   }, []);
 
+  function clearChat() {
+    const ok = window.confirm("আগের সব কথা মুছে নতুন করে শুরু করবে?");
+    if (!ok) return;
+    window.speechSynthesis?.cancel();
+    setMessages(INITIAL_MESSAGE);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+  }
+
   function speakText(text: string) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const englishPart = text.split("💡")[0].trim();
     const utter = new SpeechSynthesisUtterance(englishPart);
 
-    // ব্রাউজারের সবচেয়ে ন্যাচারাল ও পরিষ্কার ভয়েস বেছে নেওয়া
     const voices = window.speechSynthesis.getVoices();
     const preferredVoice =
       voices.find((v) => v.name.includes("Google US English")) ||
@@ -50,8 +91,8 @@ export default function SpeakPage() {
     }
 
     utter.lang = "en-US";
-    utter.rate = 0.92; // একটু ধীর ও পরিষ্কার
-    utter.pitch = 1.05; // একটু সফট ও ন্যাচারাল টোন
+    utter.rate = 0.92;
+    utter.pitch = 1.05;
     window.speechSynthesis.speak(utter);
   }
 
@@ -133,7 +174,14 @@ export default function SpeakPage() {
             </p>
           </div>
         </div>
-        <span className="text-lg">🎓</span>
+
+        <button
+          onClick={clearChat}
+          className="px-2.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium active:scale-95 transition"
+          title="নতুন চ্যাট শুরু করো"
+        >
+          🗑️ মুছুন
+        </button>
       </header>
 
       {/* স্ক্রল করা যায় এমন চ্যাট এরিয়া */}
