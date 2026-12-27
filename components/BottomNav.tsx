@@ -7,6 +7,7 @@ const items = [
   { href: "/", label: "হোম" },
   { href: "/words", label: "শব্দ" },
   { href: "/sentences", label: "বাক্য" },
+  { href: "/speak", label: "AI স্পিক" },
   { href: "/progress", label: "প্রোগ্রেস" },
 ];
 
@@ -21,7 +22,7 @@ export default function BottomNav() {
           <Link
             key={item.href}
             href={item.href}
-            className={`text-sm font-semibold ${
+            className={`text-sm font-semibold whitespace-nowrap ${
               active ? "text-brand" : "text-muted"
             }`}
           >
