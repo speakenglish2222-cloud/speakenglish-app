@@ -7,7 +7,7 @@ export async function POST(req: Request) {
 
     if (!apiKey) {
       return NextResponse.json(
-        { reply: "Error: GEMINI_API_KEY Vercel-এ পাওয়া যায়নি।" },
+        { reply: "দুঃখিত, এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করো।" },
         { status: 500 }
       );
     }
@@ -31,10 +31,9 @@ If the user made a grammar or spelling mistake, add a very short tip in Bangla o
 
     const data = await res.json();
 
-    // যদি Gemini API থেকে কোনো এরর আসে, তা সরাসরি স্ক্রিনে দেখাবে
     if (!res.ok || data.error) {
       return NextResponse.json({
-        reply: `API Error: ${data.error?.message || "অজানা সমস্যা"}`,
+        reply: "দুঃখিত, এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করো।",
       });
     }
 
@@ -43,9 +42,9 @@ If the user made a grammar or spelling mistake, add a very short tip in Bangla o
       "Sorry, I couldn't respond right now. Please try again!";
 
     return NextResponse.json({ reply });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
-      { reply: `Server Error: ${err?.message || "সমস্যা হয়েছে"}` },
+      { reply: "দুঃখিত, এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। একটু পর আবার চেষ্টা করো।" },
       { status: 500 }
     );
   }
