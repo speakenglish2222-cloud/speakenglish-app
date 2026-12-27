@@ -78,6 +78,7 @@ export default function SpeakPage() {
     const englishPart = text.split("💡")[0].trim();
     const utter = new SpeechSynthesisUtterance(englishPart);
 
+    // ব্রাউজারের সবচেয়ে ন্যাচারাল ও পরিষ্কার ভয়েস বেছে নেওয়া
     const voices = window.speechSynthesis.getVoices();
     const preferredVoice =
       voices.find((v) => v.name.includes("Google US English")) ||
@@ -91,8 +92,8 @@ export default function SpeakPage() {
     }
 
     utter.lang = "en-US";
-    utter.rate = 0.92;
-    utter.pitch = 1.05;
+    utter.rate = 0.92; // একটু ধীর ও পরিষ্কার
+    utter.pitch = 1.05; // একটু সফট ও ন্যাচারাল টোন
     window.speechSynthesis.speak(utter);
   }
 
