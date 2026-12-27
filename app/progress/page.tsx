@@ -166,7 +166,6 @@ export default function ProgressPage() {
 
   // ৬০ দিনের চ্যালেঞ্জের সঠিক হিসাব (স্ট্রিক অনুযায়ী)
   const completedDays = Math.max(0, Math.min(60, user.streak_count || 0));
-  const currentDay = Math.min(60, completedDays + 1);
   const progressPercent = Math.round((completedDays / 60) * 100);
 
   const today = new Date();
@@ -258,7 +257,7 @@ export default function ProgressPage() {
         <p className="text-xs text-slate-500 font-medium">
           {completedDays >= 60
             ? "অভিনন্দন! ৬০ দিনের চ্যালেঞ্জ সম্পন্ন হয়েছে 🎉"
-            : `${currentDay} তম দিনের লক্ষ্য পূরণ করা বাকি 🎯`}
+            : `${completedDays} দিন সম্পন্ন হয়েছে • বাকি ${60 - completedDays} দিন 🎯`}
         </p>
         <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5 border border-slate-200/50">
           <div
